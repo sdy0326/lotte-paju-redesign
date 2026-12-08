@@ -20,14 +20,13 @@ h1,h2,h3,p,dl,dd,ol,ul{margin:0;padding:0}
 
 /* 머리줄 */
 #top{flex:0 0 auto;display:flex;align-items:center;gap:8px 44px;padding:0 var(--gut);height:72px;background:var(--paper);position:relative;z-index:5;border-bottom:1px solid #f0f0f0}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);flex:0 0 auto}
-.logo-main{font-size:25px;font-weight:900;letter-spacing:-.06em;color:var(--red);line-height:1}
-.logo-sub{display:flex;flex-direction:column;gap:3px;padding-left:12px;border-left:1.5px solid var(--ink);line-height:1}
-.logo-sub b{font-size:14px;font-weight:700;letter-spacing:-.02em}
-.logo-sub small{font-size:8.5px;font-weight:700;letter-spacing:.2em;color:var(--sub)}
+.logo{display:flex;align-items:baseline;gap:9px;text-decoration:none;flex:0 0 auto}
+.logo-main{font-size:21px;font-weight:700;letter-spacing:-.035em;color:var(--red);line-height:1}
+.logo-sub{font-size:15px;font-weight:500;letter-spacing:-.02em;color:#8a8a8a;line-height:1}
 #top nav{display:flex;gap:6px;flex:1}
-#top nav a{padding:10px 14px;color:var(--ink);text-decoration:none;font-size:18px;font-weight:700;letter-spacing:-.02em;position:relative}
-#top nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:3px;border-radius:2px;background:transparent}
+#top nav a{padding:10px 13px;color:#333;text-decoration:none;font-size:16px;font-weight:500;letter-spacing:-.02em;position:relative}
+#top nav a[aria-current=page]{color:var(--ink);font-weight:700}
+#top nav a::after{content:"";position:absolute;left:13px;right:13px;bottom:0;height:2px;border-radius:2px;background:transparent}
 #top nav a:hover::after{background:var(--line)}
 #top nav a[aria-current=page]::after{background:var(--ink)}
 .s-tag{font-size:12px;color:var(--sub);white-space:nowrap}
@@ -44,7 +43,7 @@ h1,h2,h3,p,dl,dd,ol,ul{margin:0;padding:0}
 .view{display:none}
 .view.on{display:block}
 .s-wrap{max-width:1232px;margin:0 auto;padding:0 16px 40px}
-.page-title{font-size:28px;font-weight:900;letter-spacing:-.03em;margin:36px 0 6px}
+.page-title{font-size:28px;font-weight:700;letter-spacing:-.03em;margin:36px 0 6px}
 .s-h1{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
 .s-h2{font-size:17px;font-weight:700}
 .s-muted{color:var(--sub);font-size:13px}

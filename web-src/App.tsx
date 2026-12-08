@@ -126,9 +126,9 @@ export function App() {
   return (
     <>
       <header id="top">
-        <a className="logo" href="#home" aria-label="롯데시네마 파주운정 리디자인 컨셉, 홈으로">
+        <a className="logo" href="#home" aria-label="롯데시네마 파주운정 (PAJU UNJEONG) 리디자인 컨셉, 홈으로">
           <span className="logo-main">롯데시네마</span>
-          <span className="logo-sub"><b>파주운정</b><small>PAJU UNJEONG</small></span>
+          <span className="logo-sub">파주운정</span>
         </a>
         <nav aria-label="주 메뉴">
           <a href="#booking" aria-current={current('booking')}>예매</a>
