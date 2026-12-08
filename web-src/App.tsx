@@ -125,16 +125,17 @@ export function App() {
   return (
     <>
       <header id="top">
-        <div className="s-brand">
-          <a href="#home">롯데시네마 리디자인</a><b>PAJU UNJEONG</b>
-        </div>
+        <a className="logo" href="#home" aria-label="롯데시네마 파주운정 리디자인 컨셉, 홈으로">
+          <span className="logo-main">롯데시네마</span>
+          <span className="logo-sub"><b>파주운정</b><small>PAJU UNJEONG</small></span>
+        </a>
         <nav aria-label="주 메뉴">
           <a href="#booking" aria-current={current('booking')}>예매</a>
           <a href="#movies" aria-current={current('movies')}>영화</a>
           <a href="#halls" aria-current={current('halls')}>영화관</a>
           <a href="#done" aria-current={current('done')}>내 예매</a>
         </nav>
-        <span className="s-tag">비공식 학습 프로젝트</span>
+        <span className="s-tag">비공식 리디자인 컨셉</span>
       </header>
       <main id="main">
         <section className={cls('home')} id="v-home">
