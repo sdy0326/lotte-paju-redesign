@@ -15,8 +15,9 @@ export function PosterArt({ mi }: { mi: number }) {
   const [img, setImg] = useState(true);
   return (
     <span className="p-art" style={{ background: m.bg }}>
-      {img && <img src={`posters/${m.id}.jpg`} alt="" loading="lazy" onError={() => setImg(false)} />}
-      <span className={'p-title' + (img ? ' on-img' : '')}>{m.t}</span>
+      {img
+        ? <img src={`posters/${m.id}.jpg`} alt="" loading="lazy" onError={() => setImg(false)} />
+        : <span className="p-title">{m.t}</span>}
     </span>
   );
 }
@@ -54,7 +55,7 @@ export function PosterCard({ mi, rank, onBook }: CardProps) {
 
 const STEPS = ['상영시간', '인원/좌석', '결제', '결제완료'];
 
-/** 예매 단계 표시. 지금 단계만 빨간 칸이고, 지나온 단계는 눌러서 돌아갈 수 있다. */
+/** 예매 단계 표시(가로 한 줄). 지금 단계는 빨간 원, 지나온 단계는 눌러서 돌아갈 수 있다. */
 export function StepRail({ step, onStep }: { step: 1 | 2 | 3 | 4; onStep?(step: number): void }) {
   return (
     <ol className="rail" aria-label="예매 단계">

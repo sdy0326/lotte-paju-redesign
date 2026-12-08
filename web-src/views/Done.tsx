@@ -20,7 +20,6 @@ export function Done({ book, onHome, onBooking, onCancel }: Props) {
         <h1 className="page-title">내 예매</h1>
         <p style={{ margin: '10px 0 18px' }}>예매 내역이 없습니다.</p>
         <button className="s-btn red" type="button" onClick={onBooking}>예매하러 가기</button>
-        <TestLog />
         <Foot />
       </div>
     );
@@ -51,7 +50,6 @@ export function Done({ book, onHome, onBooking, onCancel }: Props) {
         <button className="s-btn dark" type="button" onClick={onHome}>홈으로</button>
         <button className="s-btn" type="button" onClick={onCancel}>예매 취소</button>
       </div>
-      <TestLog />
       <Foot />
     </div>
     </div>
@@ -63,7 +61,7 @@ const cells = (x: TestRow): string[] =>
   [x.when, x.title, x.hall, x.seats, x.zones, x.secs + '초', x.previews + '회', x.picks2d + '회'];
 
 /** 예매를 마칠 때마다 쌓이는 기록. 2D 좌석표와 3D 를 비교하는 사용성 테스트에 쓴다. */
-function TestLog() {
+export function TestLog() {
   const [rows, setRows] = useState<TestRow[]>(loadTests);
   const [msg, setMsg] = useState('');
 

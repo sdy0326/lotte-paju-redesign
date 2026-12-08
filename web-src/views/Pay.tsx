@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { MOVIES, dateLabel, hallName, won } from '../data';
 import type { Ctx, Hall3D, Pending } from '../types';
 import { Foot } from './Foot';
-import { StepRail } from './Common';
+import { PosterArt, StepRail } from './Common';
 
 interface Props {
   ctx: Ctx;
@@ -50,16 +50,21 @@ export function Pay({ ctx, pending, hall, onPaid, onBack, onRestart }: Props) {
       <div className="pay">
         <fieldset>
           <legend>결제 수단</legend>
-          {METHODS.map((name, i) => (
-            <label key={name} className="method">
-              <input type="radio" name="method" checked={i === method} onChange={() => setMethod(i)} />
-              <span>{name}</span>
-            </label>
-          ))}
+          <div className="methods">
+            {METHODS.map((name, i) => (
+              <label key={name} className="method">
+                <input type="radio" name="method" checked={i === method} onChange={() => setMethod(i)} />
+                <span>{name}</span>
+              </label>
+            ))}
+          </div>
           <p className="s-muted" style={{ marginTop: 12 }}>모의 결제입니다. 카드 번호를 받지 않고 실제 결제도 이루어지지 않습니다.</p>
         </fieldset>
         <div className="order">
-          <h2 className="s-h2">{MOVIES[ctx.m].t}</h2>
+          <div className="order-head">
+            <span className="thumb"><PosterArt mi={ctx.m} /></span>
+            <h2 className="s-h2">{MOVIES[ctx.m].t}</h2>
+          </div>
           <Row k="일시" v={dateLabel(ctx.d) + ' ' + ctx.time} />
           <Row k="상영관" v={'파주운정 ' + hallName(ctx.hall)} />
           <Row k="좌석" v={pending.seats.join(', ')} />

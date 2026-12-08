@@ -10,7 +10,7 @@ export interface Movie {
 /** 지금 보고 있는 회차. tour 가 true 면 예매가 아니라 상영관 둘러보기다. */
 export interface Ctx { m: number; d: number; time: string; hall: number; tour: boolean; fill: number }
 
-export type View = 'home' | 'movies' | 'booking' | 'halls' | 'seats' | 'pay' | 'done';
+export type View = 'home' | 'movies' | 'booking' | 'halls' | 'seats' | 'pay' | 'done' | 'tests';
 
 export interface PickStats { secs: number; previews: number; picks2d: number; zones: string[] }
 export interface Pending { seats: string[]; count: number; total: number; stats?: PickStats }

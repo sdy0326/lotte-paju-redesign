@@ -9,7 +9,8 @@ import { Halls } from './views/Halls';
 import { StepRail } from './views/Common';
 import { Seats } from './views/Seats';
 import { Pay } from './views/Pay';
-import { Done } from './views/Done';
+import { Done, TestLog } from './views/Done';
+import { Foot } from './views/Foot';
 
 declare global {
   interface Window { LC_API?: string; THREE?: unknown }
@@ -48,7 +49,7 @@ export function App() {
     if (m) {
       if (Number(m[1]) !== ctxRef.current.hall) setCtx(tourCtx(Number(m[1])));
       v = 'seats';
-    } else if (h === 'movies' || h === 'booking' || h === 'halls' || h === 'done') v = h;
+    } else if (h === 'movies' || h === 'booking' || h === 'halls' || h === 'done' || h === 'tests') v = h;
     else if (h === 'pay') v = pendingRef.current ? 'pay' : 'booking';
     viewRef.current = v;
     if (v === 'seats') setSeatsOpened(true);
@@ -159,6 +160,9 @@ export function App() {
         <section className={cls('done')} id="v-done">
           {view === 'done' && <Done book={book} onHome={() => go('home')} onBooking={() => go('booking')}
             onCancel={() => { setBook(null); drop('lc-book'); }} />}
+        </section>
+        <section className={cls('tests')} id="v-tests">
+          {view === 'tests' && <div className="s-wrap"><h1 className="page-title">사용성 테스트 기록</h1><TestLog /><Foot /></div>}
         </section>
         <section className={cls('seats')} id="v-seats">
           {/* 한 번 열면 다른 화면으로 가도 그대로 둔다. 선점한 좌석과 3D 장면이 유지된다. */}

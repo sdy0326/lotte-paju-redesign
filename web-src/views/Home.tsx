@@ -3,6 +3,7 @@ import { MOVIES, TOTAL } from '../data';
 import { PosterCard } from './Common';
 import { Foot } from './Foot';
 import { Carousel } from './Carousel';
+import { SeatMini } from './SeatMini';
 
 interface Props {
   onBook(mi: number): void;
@@ -66,12 +67,13 @@ export function Home({ onBook, onBooking, onTour, onHalls }: Props) {
       </div>
       <Carousel className="hrow" label="상영관">
         {[4, 1, 7, 2, 3, 5, 6].map(h => (
-          <button key={h} className="hcard" type="button" onClick={() => onTour(h)} aria-label={`${h}관 3D로 둘러보기`}>
-            <img src={`img/hall${h}.jpg`} alt="" loading="lazy" />
+          <button key={h} className={'hcard' + (h === 4 ? ' sp' : '')} type="button" onClick={() => onTour(h)} aria-label={`${h}관 3D로 둘러보기`}>
             <span className="hc-text">
-              <b>{h === 4 ? '수퍼플렉스' : h + '관'}</b>
-              <span>{h === 4 ? '4관 ' : ''}{TOTAL[h]}석, 스크린 {SCREEN[h]}</span>
+              <b>{h === 4 ? '4관 수퍼플렉스' : h + '관'}</b>
+              <span>{TOTAL[h]}석, 스크린 {SCREEN[h]}</span>
             </span>
+            <SeatMini hall={h} />
+            <span className="hc-go">3D로 둘러보기</span>
           </button>
         ))}
       </Carousel>
