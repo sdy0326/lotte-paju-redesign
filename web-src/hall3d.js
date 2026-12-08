@@ -148,7 +148,7 @@ var stripMat=new THREE.MeshBasicMaterial({color:col(0xffb347),toneMapped:false})
 var strips=new THREE.InstancedMesh(new THREE.BoxGeometry(0.5,0.025,0.04),stripMat,Math.max(1,ROWS*aisleX.length));
 var a;
 for(r=0;r<ROWS;r++)for(a=0;a<aisleX.length;a++)put(strips,r*aisleX.length+a,aisleX[a],r*RISE+0.018,Z0+r*ROWD-0.5);
-procHall.add(strips);
+/* 통로 바닥 조명은 '내가 선택' 노란 좌석과 헷갈려서 넣지 않는다 */
 
 /* 흡음 패널, 벽등, 스피커, 천장 조명 */
 var PANELS=Math.max(2,Math.floor((ROOMD-3)/1.78));
@@ -165,13 +165,13 @@ panels.receiveShadow=true;procHall.add(panels);
 var lampMat=new THREE.MeshBasicMaterial({color:col(0xffc98a),toneMapped:false});
 var sconces=new THREE.InstancedMesh(new THREE.BoxGeometry(0.06,0.5,0.14),lampMat,Math.max(1,Math.floor((ROOMD-3)/3.56))*2);
 for(k=0;k<Math.max(1,Math.floor((ROOMD-3)/3.56));k++){var sz=2.5+k*3.56;for(a=0;a<2;a++)put(sconces,k*2+a,(a?1:-1)*(WALLX-0.14),floorAt(sz)+4.1,sz)}
-procHall.add(sconces);
+/* 벽등도 노란 점으로 보여 좌석 색과 헷갈리므로 넣지 않는다 */
 var speakers=new THREE.InstancedMesh(new THREE.BoxGeometry(0.34,0.62,0.44),new THREE.MeshStandardMaterial({color:col(0x0d0c10),roughness:.6}),Math.max(1,Math.floor((ROOMD-4)/5.2))*2);
 for(k=0;k<Math.max(1,Math.floor((ROOMD-4)/5.2));k++){var kz=5+k*5.2;for(a=0;a<2;a++)put(speakers,k*2+a,(a?1:-1)*(WALLX-0.22),floorAt(kz)+5.1,kz)}
 procHall.add(speakers);
 var downs=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16,0.16,0.04,16),lampMat,Math.max(1,Math.floor((ROOMD-4)/4.4))*3);
 for(k=0;k<Math.max(1,Math.floor((ROOMD-4)/4.4))*3;k++)put(downs,k,(k%3-1)*ROOMW*0.27,ROOMH-0.05,4+Math.floor(k/3)*4.4);
-procHall.add(downs);
+/* 천장 조명은 전체 보기에서 좌석 위에 뜬 노란 점처럼 보여 넣지 않는다 */
 
 /* 스크린, 마스킹, 커튼, 비상구 표시 */
 var sc=document.createElement('canvas');sc.width=768;sc.height=320;
@@ -367,8 +367,7 @@ for(var p=0;p<3;p++){
     g.scene.traverse(function(o){
       if(!o.isMesh)return;
       var n=o.material.name||'';
-      if(n==='Lamp')o.material=lampMat;
-      else if(n==='StepLamp')o.material=stripMat;
+      if(n==='Lamp'||n==='StepLamp')o.visible=false; /* 노란 조명 블록은 좌석 색과 헷갈려 숨긴다 */
       else{
         o.material.side=THREE.FrontSide;o.receiveShadow=true;
         if(/^Panel/.test(n)){o.material.bumpMap=weave;o.material.bumpScale=0.006;o.material.needsUpdate=true}
@@ -380,7 +379,9 @@ for(var p=0;p<3;p++){
 
 /* ---------- 카메라 ---------- */
 var T=new THREE.Vector3(0,ROOMH*0.25,Z0+ROWS*ROWD*0.42);
-var orb={theta:0.6,phi:0.95,R:ROOMD*1.4};
+var narrow=($('view3d').clientWidth||800)<820;
+/* 좁은 화면에서는 더 가깝고 위에서 내려다봐서 좌석을 누르기 쉽게 한다 */
+var orb=narrow?{theta:0.35,phi:0.62,R:ROOMD*1.05}:{theta:0.6,phi:0.95,R:ROOMD*1.4};
 var mode='overview',yawOff=0,pitchOff=0;
 var look=new THREE.Vector3(),tw=null;
 function orbPos(out){
@@ -428,7 +429,7 @@ $('hallInfo').textContent=(TOUR?'':SITE.dateLabel()+' '+CTX.time+'\n')+HID+'관'
   rowsTxt.forEach(function(t){var li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
 })();
 if(TOUR){
-  $('bPay').hidden=true;$('bPick').style.display='none';$('bBook').hidden=false;
+  $('bPay').hidden=true;$('bar').hidden=true;$('bPick').style.display='none';$('bBook').hidden=false;
   $('bBook').addEventListener('click',function(){SITE.go('booking')});
 }
 

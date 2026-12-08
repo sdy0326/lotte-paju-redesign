@@ -22,9 +22,9 @@ export function Home({ onBook, onBooking, onTour, onHalls }: Props) {
     tab === 'all' || (tab === 'now' ? m.from <= 8 : m.from > 8));
 
   const kv = [
-    { img: 'img/hall4.jpg', title: '<어벤져스: 둠스데이>\n수퍼플렉스 선예매', sub: '12월 16일 개봉', cta: '예매하기', go: () => onBook(0) },
+    { img: 'img/hall4.jpg', title: '<어벤져스: 둠스데이>\n12월 16일 개봉', sub: '4관 수퍼플렉스, 7관 상영', cta: '예매하기', go: () => onBook(0) },
     { img: 'img/hall2.jpg', title: '앉기 전에\n내 자리 시야부터', sub: '좌석을 누르면 그 자리에서 본 스크린이 보여요', cta: '예매하러 가기', go: onBooking },
-    { img: 'img/hall1.jpg', title: '<듄: 파트 3>\n1관 예매 오픈', sub: '12월 16일 개봉', cta: '예매하기', go: () => onBook(1) },
+    { img: 'img/hall1.jpg', title: '<듄: 파트 3>\n12월 16일 개봉', sub: '1관 상영', cta: '예매하기', go: () => onBook(1) },
     { img: 'img/hall7.jpg', title: '파주운정 7개관\n1,238석', sub: '좌석 배열은 실제 좌석표와 같아요', cta: '상영관 보기', go: onHalls },
   ];
 

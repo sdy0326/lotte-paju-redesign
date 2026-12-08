@@ -81,7 +81,7 @@ export function Booking({ movie, day, onChange, onPick }: Props) {
               {times(movie, day).length > 0 && byHall.size === 0 && <p className="empty">조건에 맞는 상영이 없습니다.</p>}
               {[...byHall].map(([hall, list]) => (
                 <div key={hall} className="bk-hall">
-                  <p className="fmt">2D{hall === 4 ? ' 수퍼플렉스' : ''}</p>
+                  <p className="fmt"><b>{hall}관{hall === 4 ? ' 수퍼플렉스' : ''}</b> 2D</p>
                   <div className="slots">
                     {list.map(t => {
                       const fill = fillOf(movie, day, hall, t);
@@ -92,7 +92,6 @@ export function Booking({ movie, day, onChange, onPick }: Props) {
                           onClick={() => onPick({ m: movie, d: day, time: t, hall, tour: false, fill })}>
                           <b>{t}</b>
                           <span><em>{left}</em>/{TOTAL[hall]}</span>
-                          <span>{hall}관</span>
                         </button>
                       );
                     })}

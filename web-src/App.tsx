@@ -153,7 +153,7 @@ export function App() {
         </section>
         <section className={cls('pay')} id="v-pay">
           {view === 'pay' && pending && <Pay ctx={ctx} pending={pending} hall={hall ? hall.three : null}
-            onPaid={onPaid} onBack={() => go('seats')} />}
+            onPaid={onPaid} onBack={() => go('seats')} onRestart={() => go('booking')} />}
         </section>
         <section className={cls('done')} id="v-done">
           {view === 'done' && <Done book={book} onHome={() => go('home')} onBooking={() => go('booking')}
@@ -161,7 +161,7 @@ export function App() {
         </section>
         <section className={cls('seats')} id="v-seats">
           {/* 한 번 열면 다른 화면으로 가도 그대로 둔다. 선점한 좌석과 3D 장면이 유지된다. */}
-          {!ctx.tour && <StepRail step={2} />}
+          {!ctx.tour && <StepRail step={2} onStep={() => go('booking')} />}
           {seatsOpened && <Seats ctxKey={JSON.stringify(ctx)} active={view === 'seats'} makeBridge={makeBridge} onReady={setHall} />}
         </section>
       </main>

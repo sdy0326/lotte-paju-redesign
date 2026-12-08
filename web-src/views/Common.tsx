@@ -55,15 +55,20 @@ export function PosterCard({ mi, rank, onBook }: CardProps) {
 
 const STEPS = ['상영시간', '인원/좌석', '결제', '결제완료'];
 
-/** 예매 단계 표시. 지금 단계만 빨간 칸이다. */
-export function StepRail({ step }: { step: 1 | 2 | 3 | 4 }) {
+/** 예매 단계 표시. 지금 단계만 빨간 칸이고, 지나온 단계는 눌러서 돌아갈 수 있다. */
+export function StepRail({ step, onStep }: { step: 1 | 2 | 3 | 4; onStep?(step: number): void }) {
   return (
     <ol className="rail" aria-label="예매 단계">
-      {STEPS.map((s, i) => (
-        <li key={s} aria-current={i + 1 === step ? 'step' : undefined} className={i + 1 < step ? 'done' : undefined}>
-          <b>{String(i + 1).padStart(2, '0')}</b><span>{s}</span>
-        </li>
-      ))}
+      {STEPS.map((s, i) => {
+        const n = i + 1;
+        const label = <><b>{String(n).padStart(2, '0')}</b><span>{s}</span></>;
+        const back = n < step && onStep;
+        return (
+          <li key={s} aria-current={n === step ? 'step' : undefined} className={n < step ? 'done' : undefined}>
+            {back ? <button type="button" onClick={() => onStep(n)} aria-label={`${s} 단계로 돌아가기`}>{label}</button> : label}
+          </li>
+        );
+      })}
     </ol>
   );
 }

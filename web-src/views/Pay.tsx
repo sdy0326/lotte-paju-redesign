@@ -10,11 +10,12 @@ interface Props {
   hall: Hall3D | null;
   onPaid(bookingNo: string | null): void;   // null 이면 예매 번호를 화면에서 만든다 (서버 없음)
   onBack(): void;
+  onRestart(): void;   // 01단계(상영시간)로
 }
 
 const METHODS = ['신용·체크카드', '간편결제', '휴대폰 결제'];
 
-export function Pay({ ctx, pending, hall, onPaid, onBack }: Props) {
+export function Pay({ ctx, pending, hall, onPaid, onBack, onRestart }: Props) {
   const [method, setMethod] = useState(0);
   const [left, setLeft] = useState(() => (hall ? hall.holdLeft() : 0));
   const [busy, setBusy] = useState(false);
@@ -43,7 +44,7 @@ export function Pay({ ctx, pending, hall, onPaid, onBack }: Props) {
 
   return (
     <div className="bk-shell">
-    <StepRail step={3} />
+    <StepRail step={3} onStep={n => (n === 1 ? onRestart() : onBack())} />
     <div className="bk-page">
       <h1 className="page-title">결제</h1>
       <div className="pay">
