@@ -1,0 +1,23 @@
+{
+  "name": "lotte-paju-redesign",
+  "version": "0.3.0",
+  "private": true,
+  "description": "롯데시네마 파주운정 웹 리디자인 컨셉 (비공식 학습 프로젝트) - 3D 좌석 시야 + 실시간 좌석 선점 서버",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node server/main.ts",
+    "test": "node --test test/*.test.ts",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p . && tsc -p web-src"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.28.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.8.0"
+  }
+}
