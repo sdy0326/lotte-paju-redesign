@@ -22,16 +22,16 @@ export function Home({ onBook, onBooking, onTour, onHalls }: Props) {
   const list = MOVIES.map((m, mi) => ({ m, mi })).filter(({ m }) =>
     tab === 'all' || (tab === 'now' ? m.from <= 8 : m.from > 8));
 
-  // 배너 그림: 영화는 포스터 자리와 같은 AI 분위기 그림, 나머지는 직접 만든 상영관 렌더와 2D 좌석표 화면
+  // 배너 그림: Gemini로 만든 그림 (영화 배너는 포스터 자리와 다른 장면)
   const kv: Array<{ img: string; pos?: string; title: string; sub: string; go(): void }> = [
-    { img: 'posters/doomsday.jpg', pos: '50% 30%', title: '<어벤져스: 둠스데이>\n12월 16일 개봉', sub: '4관 수퍼플렉스, 7관', go: () => onBook(0) },
-    { img: 'img/hall2.jpg', title: '앉기 전에\n내 자리 시야부터', sub: '좌석을 누르면 그 자리에서 본 스크린', go: onBooking },
-    { img: 'posters/dune3.jpg', pos: '50% 40%', title: '<듄: 파트 3>\n12월 16일 개봉', sub: '1관', go: () => onBook(1) },
-    { img: 'img/kv-hall4-wide.jpg', title: '수퍼플렉스 358석\n스크린 21.7m', sub: '4관 3D로 둘러보기', go: () => onTour(4) },
-    { img: 'posters/shinchan.jpg', pos: '50% 35%', title: '<극장판 짱구는 못말려>\n상영 중', sub: '전체 관람가, 3관', go: () => onBook(3) },
+    { img: 'img/kv-doomsday.jpg', title: '<어벤져스: 둠스데이>\n12월 16일 개봉', sub: '4관 수퍼플렉스, 7관', go: () => onBook(0) },
+    { img: 'img/kv-seatview.jpg', title: '앉기 전에\n내 자리 시야부터', sub: '좌석을 누르면 그 자리에서 본 스크린', go: onBooking },
+    { img: 'img/kv-dune3.jpg', title: '<듄: 파트 3>\n12월 16일 개봉', sub: '1관', go: () => onBook(1) },
+    { img: 'img/kv-superplex.jpg', title: '수퍼플렉스 358석\n스크린 21.7m', sub: '4관 3D로 둘러보기', go: () => onTour(4) },
+    { img: 'img/kv-shinchan.jpg', title: '<극장판 짱구는 못말려>\n상영 중', sub: '전체 관람가, 3관', go: () => onBook(3) },
     { img: 'img/kv-seatmap.jpg', title: '3D가 불편하면\n2D 좌석표로', sub: '좌석 화면에서 언제든 바꿀 수 있어요', go: onBooking },
-    { img: 'posters/reaping.jpg', pos: '50% 35%', title: '<헝거게임\n50번째 추첨의 날>', sub: '4관 수퍼플렉스, 1관, 7관', go: () => onBook(6) },
-    { img: 'img/hall7.jpg', title: '파주운정 7개관\n1,238석', sub: '좌석 배열은 실제 좌석표 그대로', go: onHalls },
+    { img: 'img/kv-reaping.jpg', title: '<헝거게임\n50번째 추첨의 날>', sub: '4관 수퍼플렉스, 1관, 7관', go: () => onBook(6) },
+    { img: 'img/kv-lobby.jpg', title: '파주운정 7개관\n1,238석', sub: '좌석 배열은 실제 좌석표 그대로', go: onHalls },
   ];
 
   return (
