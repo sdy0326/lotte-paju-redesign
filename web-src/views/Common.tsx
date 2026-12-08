@@ -1,0 +1,69 @@
+import { useState } from 'react';
+import { GRADE_NAME, MOVIES, dday } from '../data';
+
+/** 관람등급 표시 (전체 초록, 12 노랑, 15 주황, 19 빨강) */
+export function Grade({ g, small }: { g: string; small?: boolean }) {
+  return <span className={'grade g' + g + (small ? ' sm' : '')} title={GRADE_NAME[g]} aria-label={GRADE_NAME[g]}>{g}</span>;
+}
+
+/**
+ * 포스터 자리. web/posters/<영화 id>.jpg 가 있으면 그 이미지를, 없으면 제목 카드를 보여 준다.
+ * 공개 사이트에는 포스터 파일을 올리지 않으므로 항상 제목 카드가 나온다.
+ */
+export function PosterArt({ mi }: { mi: number }) {
+  const m = MOVIES[mi];
+  const [img, setImg] = useState(true);
+  return (
+    <span className="p-art" style={{ background: m.bg }}>
+      {img
+        ? <img src={`posters/${m.id}.jpg`} alt="" loading="lazy" onError={() => setImg(false)} />
+        : <span className="p-title">{m.t}</span>}
+    </span>
+  );
+}
+
+interface CardProps {
+  mi: number;
+  rank?: number;
+  onBook(mi: number): void;
+}
+
+/** 포스터 카드: 등급, 마우스를 올리면 예매하기, 아래에 순위와 제목 */
+export function PosterCard({ mi, rank, onBook }: CardProps) {
+  const m = MOVIES[mi];
+  const d = dday(m.from);
+  return (
+    <div className="pcard">
+      <div className="p-frame">
+        <PosterArt mi={mi} />
+        <Grade g={m.g} />
+        <div className="p-hover">
+          <p>{GRADE_NAME[m.g]}<br />{m.from > 8 ? `12월 ${m.from}일 개봉` : '상영 중'}</p>
+          <button className="s-btn red" type="button" onClick={() => onBook(mi)}>예매하기</button>
+        </div>
+      </div>
+      <div className="p-meta">
+        {rank !== undefined && <span className="p-rank">{rank}</span>}
+        <span className="p-text">
+          {d && <span className="p-dday">{d}</span>}
+          <span className="p-name" title={m.t}>{m.t}</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+const STEPS = ['상영시간', '인원/좌석', '결제', '결제완료'];
+
+/** 예매 단계 표시. 지금 단계만 빨간 칸이다. */
+export function StepRail({ step }: { step: 1 | 2 | 3 | 4 }) {
+  return (
+    <ol className="rail" aria-label="예매 단계">
+      {STEPS.map((s, i) => (
+        <li key={s} aria-current={i + 1 === step ? 'step' : undefined} className={i + 1 < step ? 'done' : undefined}>
+          <b>{String(i + 1).padStart(2, '0')}</b><span>{s}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
