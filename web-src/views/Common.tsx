@@ -7,17 +7,16 @@ export function Grade({ g, small }: { g: string; small?: boolean }) {
 }
 
 /**
- * 포스터 자리. web/posters/<영화 id>.jpg 가 있으면 그 이미지를, 없으면 제목 카드를 보여 준다.
- * 공개 사이트에는 포스터 파일을 올리지 않으므로 항상 제목 카드가 나온다.
+ * 포스터 자리. web/posters/<영화 id>.jpg 그림 위에 제목을 얹는다. 그림이 없으면 단색 제목 카드가 된다.
+ * 지금 그림은 영화마다 분위기만 살려 AI로 만든 이미지이며, 실제 포스터가 아니다.
  */
 export function PosterArt({ mi }: { mi: number }) {
   const m = MOVIES[mi];
   const [img, setImg] = useState(true);
   return (
     <span className="p-art" style={{ background: m.bg }}>
-      {img
-        ? <img src={`posters/${m.id}.jpg`} alt="" loading="lazy" onError={() => setImg(false)} />
-        : <span className="p-title">{m.t}</span>}
+      {img && <img src={`posters/${m.id}.jpg`} alt="" loading="lazy" onError={() => setImg(false)} />}
+      <span className={'p-title' + (img ? ' on-img' : '')}>{m.t}</span>
     </span>
   );
 }
