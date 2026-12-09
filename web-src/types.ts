@@ -39,6 +39,8 @@ export interface HallBridge {
   readonly view: View;
   showKey(): string;
   movieTitle(): string;
+  /** 스크린에 띄울 그림: 예매 중이면 그 영화, 둘러보기면 그 관에서 상영하는 첫 영화의 포스터 아트 */
+  screenArt(): string;
   dateLabel(): string;
   seedExtra(): number;
   fillK(): number;

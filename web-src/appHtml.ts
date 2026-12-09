@@ -20,15 +20,18 @@ export const APP_HTML = `<div id="view3d">
 </div>
 <aside id="rail">
   <section class="r-show">
-    <h2 id="movieName"></h2>
-    <p id="hallInfo"></p>
+    <div class="r-head">
+      <img id="rPoster" alt="" hidden>
+      <div><h2 id="movieName"></h2><p id="hallInfo"></p></div>
+    </div>
     <p id="liveTag" hidden>다른 사람의 선택이 실시간으로 반영됩니다</p>
     <button class="s-btn red" id="bBook" type="button" hidden>이 상영관 예매하기</button>
   </section>
   <section id="panel" aria-live="polite">
     <div id="pEmpty">
-      <h3>좌석</h3>
+      <h3>좌석 고르기</h3>
       <p class="hint">좌석을 누르면 그 자리에서 보는 스크린으로 이동합니다.</p>
+      <dl class="facts" id="facts"></dl>
     </div>
     <div id="pSeat" hidden>
       <h3>보고 있는 좌석</h3>

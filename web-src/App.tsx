@@ -82,6 +82,10 @@ export function App() {
       get view() { return viewRef.current; },
       showKey: () => [c.d, c.hall, c.time, 'm' + c.m].join('_').replace(/[^A-Za-z0-9_.:-]/g, ''),
       movieTitle: () => (c.m >= 0 ? MOVIES[c.m].t : ''),
+      screenArt: () => {
+        const mv = c.m >= 0 ? MOVIES[c.m] : MOVIES.find(x => x.s.some(([h]) => h === c.hall));
+        return mv ? 'posters/' + mv.id + '.jpg' : '';
+      },
       dateLabel: () => dateLabel(c.d),
       seedExtra: () => (c.tour ? 0 : hash(c.m + '|' + c.d + '|' + c.time) % 100000),
       fillK: () => (c.tour ? 1 : Math.max(0.25, Math.min(1.9, (c.fill || 0.4) / 0.4))),

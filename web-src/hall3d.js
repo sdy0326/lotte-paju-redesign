@@ -8,7 +8,7 @@ var $=function(id){return document.getElementById(id)};
 var canvas=$('stage');
 if(!window.THREE){$('fail').style.display='grid';return}
 var renderer;
-try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true})}catch(e){$('fail').style.display='grid';return}
+try{renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true})}catch(e){$('fail').style.display='grid';return}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.outputEncoding=THREE.sRGBEncoding;
 var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -87,10 +87,10 @@ function won(n){return n.toLocaleString('ko-KR')+'원'}
 /* ---------- 장면 ---------- */
 function col(h){return new THREE.Color(h).convertSRGBToLinear()}
 var mobile=Math.min(window.innerWidth,window.innerHeight)<560;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
 renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 var scene=new THREE.Scene();
-scene.background=col(0x060509);
+scene.background=null;renderer.setClearColor(0x000000,0);
 scene.fog=new THREE.Fog(col(0x060509),60,160);
 var procHall=new THREE.Group();scene.add(procHall);
 var camera=new THREE.PerspectiveCamera(58,1,0.1,200);
@@ -129,8 +129,24 @@ var curtainTex=noiseTex(256,function(g,s){
 
 /* 벽, 바닥, 계단 */
 var room=new THREE.Mesh(new THREE.BoxGeometry(ROOMW,ROOMH,ROOMD),
-  new THREE.MeshStandardMaterial({color:col(0x17141d),roughness:1,side:THREE.BackSide}));
+  new THREE.MeshStandardMaterial({color:col(0x221c22),roughness:1,side:THREE.BackSide}));
 room.position.set(0,ROOMH/2-0.01,ROOMD/2-0.6);room.receiveShadow=true;procHall.add(room);
+/* 전체 보기에서 건축 단면 모형처럼 보이게: 바닥 받침과 벽 윗단 마감. 좌석 시점에서는 벽 밖이라 보이지 않는다 */
+var shellMat=new THREE.MeshStandardMaterial({color:col(0x3b3438),roughness:.9});
+var capMat=new THREE.MeshStandardMaterial({color:col(0x8c8387),roughness:.8});
+var plinth=new THREE.Mesh(new THREE.BoxGeometry(ROOMW+0.5,0.6,ROOMD+0.5),shellMat);
+plinth.position.set(0,-0.31,ROOMD/2-0.6);scene.add(plinth);
+/* 벽 두께: 카메라 쪽 벽은 잘라낸 단면처럼 숨기고, 반대쪽 벽만 두께와 윗단을 보여 준다 */
+var walls=[];
+[[ROOMW+0.5,0.25,0,-0.6-0.125,0,-1],[ROOMW+0.5,0.25,0,ROOMD-0.6+0.125,0,1],[0.25,ROOMD,-WALLX-0.125,ROOMD/2-0.6,-1,0],[0.25,ROOMD,WALLX+0.125,ROOMD/2-0.6,1,0]].forEach(function(c){
+  var g=new THREE.Group();g.position.set(c[2],0,c[3]);
+  var w=new THREE.Mesh(new THREE.BoxGeometry(c[0],ROOMH,c[1]),shellMat);w.position.y=ROOMH/2;
+  var cap=new THREE.Mesh(new THREE.BoxGeometry(c[0],0.1,c[1]),capMat);cap.position.y=ROOMH+0.05;
+  g.add(w,cap);g.userData.n=new THREE.Vector2(c[4],c[5]);walls.push(g);scene.add(g);
+});
+function cutaway(cp){
+  walls.forEach(function(g){var n=g.userData.n;g.visible=(cp.x-g.position.x)*n.x+(cp.z-g.position.z)*n.y<0});
+}
 
 var dummy=new THREE.Object3D();
 function put(mesh,k,x,y,z,sx,sy,sz){dummy.position.set(x,y,z);dummy.rotation.set(0,0,0);dummy.scale.set(sx||1,sy||1,sz||1);dummy.updateMatrix();mesh.setMatrixAt(k,dummy.matrix)}
@@ -174,7 +190,7 @@ for(k=0;k<Math.max(1,Math.floor((ROOMD-4)/4.4))*3;k++)put(downs,k,(k%3-1)*ROOMW*
 /* 천장 조명은 전체 보기에서 좌석 위에 뜬 노란 점처럼 보여 넣지 않는다 */
 
 /* 스크린, 마스킹, 커튼, 비상구 표시 */
-var sc=document.createElement('canvas');sc.width=768;sc.height=320;
+var sc=document.createElement('canvas');sc.width=1024;sc.height=Math.round(1024*SH/SW);
 var sx2=sc.getContext('2d');
 var screenTex=new THREE.CanvasTexture(sc);screenTex.encoding=THREE.sRGBEncoding;
 var screen=new THREE.Mesh(new THREE.PlaneGeometry(SW,SH),new THREE.MeshBasicMaterial({map:screenTex,fog:false,toneMapped:false}));
@@ -200,23 +216,38 @@ var exT=new THREE.CanvasTexture(exC);exT.encoding=THREE.sRGBEncoding;
 var starC=document.createElement('canvas');starC.width=768;starC.height=320;
 (function(g){for(var i=0;i<420;i++){var b=Math.random();g.fillStyle='rgba(255,255,255,'+(0.25+0.75*b*b)+')';var q=b>0.94?1.8:1;g.fillRect(Math.random()*768,Math.random()*320,q,q)}})(starC.getContext('2d'));
 var probe=document.createElement('canvas');probe.width=4;probe.height=2;var pg=probe.getContext('2d');
-/* 스크린에는 영화 장면 대신 제목과 화면 크기만 띄운다 (실제 영화 이미지는 쓰지 않는다) */
-function drawScreen(t){
+/* 스크린: 그 영화의 포스터 아트(직접 만든 AI 이미지)를 스크린 비율로 잘라 띄운다.
+   좌석 시점에서는 천천히 위아래로 훑어 상영 중인 느낌을 낸다. 그림을 못 불러오면 제목 카드로 대신한다. */
+var art=null,artY=0.5;
+(function(){
+  var src=SITE.screenArt&&SITE.screenArt();if(!src)return;
+  var im=new Image();im.crossOrigin='anonymous';im.onload=function(){if(dead)return;art=im;drawScreen(performance.now());sampleScreen()};im.src=src;
+})();
+function drawTitle(t){
   var w=sc.width,h=sc.height,g=sx2.createLinearGradient(0,0,0,h);
   g.addColorStop(0,'#1c2634');g.addColorStop(1,'#46556b');
   sx2.fillStyle=g;sx2.fillRect(0,0,w,h);
-  sx2.fillStyle='rgba(255,255,255,'+(0.05+0.03*Math.sin(t*0.0005))+')';sx2.fillRect(0,0,w,h);
-  sx2.strokeStyle='rgba(255,255,255,.4)';sx2.lineWidth=1;sx2.strokeRect(24,16,w-48,h-32);
-  sx2.beginPath();sx2.moveTo(w/2-14,h/2+8);sx2.lineTo(w/2+14,h/2+8);sx2.moveTo(w/2,h/2-6);sx2.lineTo(w/2,h/2+22);sx2.stroke();
-  sx2.textAlign='center';sx2.fillStyle='rgba(255,255,255,.94)';sx2.font='600 32px sans-serif';
-  sx2.fillText(SITE.movieTitle()||(HID+'관 스크린'),w/2,h/2-36);
-  sx2.font='15px sans-serif';sx2.fillStyle='rgba(255,255,255,.72)';
-  sx2.fillText('스크린 '+SW.toFixed(1)+' × '+SH.toFixed(1)+'m',w/2,h/2+58);
+  sx2.textAlign='center';sx2.fillStyle='rgba(255,255,255,.94)';sx2.font='600 '+Math.round(h*0.1)+'px sans-serif';
+  sx2.fillText(SITE.movieTitle()||(HID+'관 스크린'),w/2,h/2);
+}
+function drawScreen(t){
+  var w=sc.width,h=sc.height;
+  if(!art){drawTitle(t);screenTex.needsUpdate=true;return}
+  var iw=art.naturalWidth,ih=art.naturalHeight,s=Math.max(w/iw,h/ih),cw=w/s,ch=h/s;
+  /* 좌석 시점에서는 위아래로 40초에 한 번 천천히 훑는다 */
+  var target=mode==='seat'&&!reduce?0.5+0.28*Math.sin(t*0.00016):0.5;
+  artY+=(target-artY)*0.04;
+  sx2.drawImage(art,(iw-cw)/2,(ih-ch)*artY,cw,ch,0,0,w,h);
+  /* 영사 빛이 가장자리에서 조금 떨어지는 느낌 */
+  var v=sx2.createRadialGradient(w/2,h/2,h*0.3,w/2,h/2,w*0.62);
+  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.28)');
+  sx2.fillStyle=v;sx2.fillRect(0,0,w,h);
   screenTex.needsUpdate=true;
 }
 var scCol=new THREE.Color(1,1,1);
 function sampleScreen(){
-  pg.drawImage(sc,0,0,4,2);var d=pg.getImageData(0,0,4,2).data,rr=0,gg=0,bb=0;
+  var d,rr=0,gg=0,bb=0;
+  try{pg.drawImage(sc,0,0,4,2);d=pg.getImageData(0,0,4,2).data}catch(e){return} /* 그림을 읽을 수 없는 환경이면 빛 색은 그대로 둔다 */
   for(var i=0;i<d.length;i+=4){rr+=d[i];gg+=d[i+1];bb+=d[i+2]}
   scCol.setRGB(rr/2040,gg/2040,bb/2040);
   var lum=0.3*scCol.r+0.5*scCol.g+0.2*scCol.b;
@@ -378,14 +409,27 @@ for(var p=0;p<3;p++){
 })();
 
 /* ---------- 카메라 ---------- */
-var T=new THREE.Vector3(0,ROOMH*0.25,Z0+ROWS*ROWD*0.42);
+var T=new THREE.Vector3(0,ROOMH*0.2,ROOMD*0.5-0.6);
 var narrow=($('view3d').clientWidth||800)<820;
 /* 좁은 화면에서는 더 가깝고 위에서 내려다봐서 좌석을 누르기 쉽게 한다 */
 var orb=narrow?{theta:0.35,phi:0.62,R:ROOMD*1.05}:{theta:0.6,phi:0.95,R:ROOMD*1.4};
-var mode='overview',yawOff=0,pitchOff=0;
+var mode='overview',yawOff=0,pitchOff=0,FITR=orb.R;
 var look=new THREE.Vector3(),tw=null;
 function orbPos(out){
   return out.set(T.x+orb.R*Math.sin(orb.phi)*Math.sin(orb.theta),T.y+orb.R*Math.cos(orb.phi),T.z+orb.R*Math.sin(orb.phi)*Math.cos(orb.theta));
+}
+/* 상영관 모형의 여덟 꼭짓점이 화면에 꽉 차도록 거리를 맞춘다 (위 버튼과 아래 범례 자리는 비워 둔다) */
+var fitCam=new THREE.PerspectiveCamera(58,1,0.1,400),corners=[];
+[-1,1].forEach(function(x){[-0.65,ROOMH+0.15].forEach(function(y){[-0.85,ROOMD-0.35].forEach(function(z){corners.push(new THREE.Vector3(x*(WALLX+0.25),y,z))})})});
+function fitR(){
+  fitCam.fov=camera.fov;fitCam.aspect=camera.aspect;fitCam.updateProjectionMatrix();
+  var keep=orb.R,lo=3,hi=ROOMD*5,p=new THREE.Vector3();
+  for(var it=0;it<22;it++){
+    var mid=(lo+hi)/2,ok=true;orb.R=mid;orbPos(fitCam.position);fitCam.lookAt(T);fitCam.updateMatrixWorld();
+    for(var i=0;i<8&&ok;i++){p.copy(corners[i]).project(fitCam);if(p.z>1||Math.abs(p.x)>0.94||p.y>0.8||p.y<-0.84)ok=false}
+    if(ok)hi=mid;else lo=mid;
+  }
+  orb.R=keep;return hi;
 }
 function eyeOf(s,out){return out.set(s.x,s.fy+EYE,s.z+0.02)}
 function fly(toPos,toLook,after){
@@ -410,6 +454,7 @@ function goSeat(i){
 }
 function goOverview(){
   mode='overview';current=-1;$('app').classList.remove('seatmode');
+  orb.R=FITR;
   fly(orbPos(new THREE.Vector3()),T.clone());
   renderPanel();
 }
@@ -417,6 +462,7 @@ function goOverview(){
 /* 머리줄: 예매 중이면 영화와 회차, 둘러보기면 상영관 이름만 보여준다 */
 var CTX=SITE.ctx,TOUR=!!CTX.tour;
 $('movieName').textContent=TOUR?(HID+'관 둘러보기'):SITE.movieTitle();
+(function(){var src=SITE.screenArt&&SITE.screenArt(),im=$('rPoster');if(im&&src&&!TOUR){im.src=src;im.hidden=false}else if(im)im.hidden=true})();
 $('hallInfo').textContent=(TOUR?'':SITE.dateLabel()+' '+CTX.time+'\n')+HID+'관'+(HALL.label?' '+HALL.label:'')+', '+seats.length+'석';
 (function(){
   var est=MEASURED?'실측':'추정',rowsTxt=[
@@ -441,7 +487,7 @@ var STN=['선택 가능','예매됨','내가 선택','예매 완료'];
 function renderPanel(){
   var has=current>=0;
   $('pEmpty').hidden=has;$('pSeat').hidden=!has;
-  if(!has)return;
+  if(!has){renderFacts();return}
   var s=seats[current],v=s.s;
   $('sName').textContent=name(s);
   $('sState').textContent=STN[s.st];
@@ -451,6 +497,15 @@ function renderPanel(){
   b.disabled=s.st===1||s.st===3;
   b.textContent=s.st===2?'선택 취소':s.st===0?'이 좌석 선택':'선택할 수 없는 좌석';
   $('bLeft').disabled=!nb(current,-1);$('bRight').disabled=!nb(current,1);
+}
+/* 좌석을 고르기 전 빈 자리에는 이 관의 사실만 보여 준다: 남은 좌석, 스크린, 요금 */
+function renderFacts(){
+  var dl=$('facts');if(!dl)return;dl.textContent='';
+  var left=seats.filter(function(s){return s.st===0}).length,pr={};
+  seats.forEach(function(s){var k=s.couple?'시네커플석':s.r<3?'앞쪽 '+LET.slice(0,3).split('').join(', ')+'열':'일반석';if(!(k in pr))pr[k]=s.price});
+  var rows=[[TOUR?'좌석':'남은 좌석',TOUR?seats.length+'석':left+' / '+seats.length+'석',!TOUR],['스크린',SW.toFixed(1)+' × '+SH.toFixed(1)+'m']];
+  Object.keys(pr).forEach(function(k){rows.push([k,won(pr[k])])});
+  rows.forEach(function(r){var dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=r[0];dd.textContent=r[1];if(r[2])dd.className='em';dl.append(dt,dd)});
 }
 function renderBar(){
   var m=mine();
@@ -672,6 +727,7 @@ function resize(){
   if(!w||!h)return;
   renderer.setSize(w,h,false);camera.aspect=w/h;
   camera.fov=w<h?72:58;camera.updateProjectionMatrix();
+  FITR=fitR();if(mode==='overview'&&!tw)orb.R=FITR;
 }
 var onResize=function(){resize();if(view2d)build2d()};
 window.addEventListener('resize',onResize);cleanup.push(function(){window.removeEventListener('resize',onResize)});resize();
@@ -712,6 +768,7 @@ function tick(now){
     pins[q].rotation.y=reduce?0:now*0.002;
   }
   checkHold();
+  cutaway(camera.position);
   renderer.render(scene,camera);
 }
 renderPanel();renderBar();
